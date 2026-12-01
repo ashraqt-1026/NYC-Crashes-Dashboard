@@ -20,11 +20,11 @@ def show(df, start, end):
     view = st.radio("Show", ["Average crashes", "% of crashes with an injury"], horizontal=True, label_visibility="collapsed")
     if view == "Average crashes":
         table = metrics.hour_weekday_table(df, start, end, "count")
-        st.plotly_chart(charts.heat(table, "Average crashes in each weekday and hour", config.AMBER_SCALE, "crashes"), width="stretch")
+        st.plotly_chart(charts.heat(table, "Average crashes in each weekday and hour", config.CRASH_SCALE, "crashes"), width="stretch")
     else:
         table = metrics.hour_weekday_table(df, start, end, "injury")
-        st.plotly_chart(charts.heat(table, "% of crashes with an injury, by weekday and hour", config.RED_SCALE, "% injury", fmt=".0f"), width="stretch")
-        ui.note("Some cells hold few crashes, so single bright cells can be chance. Read the broad bands.")
+        st.plotly_chart(charts.heat(table, "% of crashes with an injury, by weekday and hour", config.INJURY_SCALE, "% injury", fmt=".0f"), width="stretch")
+        ui.note("Some cells hold few crashes, so single bright cells can be chance. Read the broad bands.", warn=True)
 
     # ---- busiest vs most dangerous ----
     st.markdown("## Busiest is not always most dangerous")
@@ -37,18 +37,18 @@ def show(df, start, end):
         peak = int(by_hour.loc[by_hour["crashes"].idxmax(), "hour"])
         st.plotly_chart(charts.hour_bars(by_hour, "crashes", "How many crashes", "Crashes", highlight=peak), width="stretch")
     with right:
-        st.plotly_chart(charts.hour_lines(reliable, "injury_rate", "How often someone is hurt", "% of crashes with an injury", color=config.RED), width="stretch")
+        st.plotly_chart(charts.hour_lines(reliable, "injury_rate", "How often someone is hurt", "% of crashes with an injury", color=config.INJURY), width="stretch")
 
     # ---- deadliest time of day ----
     st.markdown("## When are crashes deadliest?")
     blocks = metrics.rate_table(df, "time_block", "any_fatal", per=1000, min_n=50)
     left, right = st.columns(2)
     with left:
-        st.plotly_chart(charts.rate_bars(blocks, "time_block", "Fatal crashes per 1,000 crashes", "per 1,000", color=config.RED,
+        st.plotly_chart(charts.rate_bars(blocks, "time_block", "Fatal crashes per 1,000 crashes", "per 1,000", color=config.FATAL,
                                          order=config.TIME_BLOCKS), width="stretch")
     with right:
         inj = metrics.rate_table(df, "time_block", "any_injury", per=100, min_n=50)
-        st.plotly_chart(charts.rate_bars(inj, "time_block", "% of crashes with an injury", "%", order=config.TIME_BLOCKS), width="stretch")
+        st.plotly_chart(charts.rate_bars(inj, "time_block", "% of crashes with an injury", "%", color=config.INJURY, order=config.TIME_BLOCKS), width="stretch")
     ui.note("Whiskers show the 95% range a rate could plausibly take. If two whiskers overlap, the difference may be chance. "
             "Hover a bar to see how many crashes it rests on.")
 
@@ -95,8 +95,8 @@ def show(df, start, end):
             left, right = st.columns(2)
             with left:
                 inj = metrics.rate_table(sev, "season", "any_injury", per=100, min_n=100)
-                st.plotly_chart(charts.rate_bars(inj, "season", "% of crashes with an injury, by season", "%", order=config.SEASON_ORDER), width="stretch")
+                st.plotly_chart(charts.rate_bars(inj, "season", "% of crashes with an injury, by season", "%", color=config.INJURY, order=config.SEASON_ORDER), width="stretch")
             with right:
                 fat = metrics.rate_table(sev, "season", "any_fatal", per=1000, min_n=100)
-                st.plotly_chart(charts.rate_bars(fat, "season", "Fatal crashes per 1,000, by season", "per 1,000", color=config.RED, order=config.SEASON_ORDER), width="stretch")
-            ui.note("Deaths are rare (tens per season), so season-to-season differences in fatal rates are weak evidence.")
+                st.plotly_chart(charts.rate_bars(fat, "season", "Fatal crashes per 1,000, by season", "per 1,000", color=config.FATAL, order=config.SEASON_ORDER), width="stretch")
+            ui.note("Deaths are rare (tens per season), so season-to-season differences in fatal rates are weak evidence.", warn=True)

@@ -5,8 +5,8 @@ import plotly.graph_objects as go
 
 from . import config
 
-# Fixed order of categorical colors (validated for dark backgrounds); a name keeps its color on every chart
-CATEGORY_COLORS = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
+# Colors come from config: blue = crashes, orange = injuries, red = deaths, gray = neutral
+CATEGORY_COLORS = config.CATEGORY_COLORS
 
 
 def style(fig, height=380, title=None, legend=False):
@@ -36,7 +36,7 @@ def style(fig, height=380, title=None, legend=False):
 # ------------------------------------------------------------------
 # Generic bars
 # ------------------------------------------------------------------
-def hbar(t, x, y, title, color=config.AMBER, x_title=None, text=None, hover=None, height=None, fmt=",.0f"):
+def hbar(t, x, y, title, color=config.CRASH, x_title=None, text=None, hover=None, height=None, fmt=",.0f"):
     """Horizontal bars, largest on top."""
     t = t.copy()
     if text is not None and not isinstance(text, str):
@@ -52,7 +52,7 @@ def hbar(t, x, y, title, color=config.AMBER, x_title=None, text=None, hover=None
     return style(fig, height or max(260, 34 * len(t) + 70), title)
 
 
-def vbar(t, x, y, title, color=config.AMBER, x_title=None, y_title=None, text=None, height=340, fmt=None):
+def vbar(t, x, y, title, color=config.CRASH, x_title=None, y_title=None, text=None, height=340, fmt=None):
     fig = px.bar(t, x=x, y=y, text=text)
     fig.update_traces(marker_color=color, marker_line_color=config.CARD, marker_line_width=2,
                       textposition="outside", textfont=dict(color=config.TEXT), cliponaxis=False)
@@ -61,7 +61,7 @@ def vbar(t, x, y, title, color=config.AMBER, x_title=None, y_title=None, text=No
     return style(fig, height, title)
 
 
-def rate_bars(t, x, title, y_title, color=config.AMBER, order=None, height=340):
+def rate_bars(t, x, title, y_title, color=config.CRASH, order=None, height=340):
     """Bars with 95% interval whiskers; hover shows n."""
     if order is not None:
         t = t.set_index(x).reindex(order).dropna(subset=["n"]).reset_index()
@@ -95,16 +95,16 @@ def timeline(daily, title):
     d["avg7"] = d["crashes"].rolling(7, center=True, min_periods=3).mean()
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=d["date"], y=d["crashes"], name="Each day", mode="lines",
-                             line=dict(color="#5b6270", width=1),
+                             line=dict(color=config.NEUTRAL, width=1),
                              hovertemplate="%{x|%a %d %b}: %{y:.0f} crashes<extra></extra>"))
     fig.add_trace(go.Scatter(x=d["date"], y=d["avg7"], name="7-day average", mode="lines",
-                             line=dict(color=config.AMBER_LIGHT, width=2.5),
+                             line=dict(color=config.CRASH, width=2.5),
                              hovertemplate="%{x|%d %b}: %{y:.0f} (7-day avg)<extra></extra>"))
     fig.update_yaxes(title="Crashes per day", rangemode="tozero")
     return style(fig, 340, title, legend=True)
 
 
-def hour_lines(t, y, title, y_title, color=config.AMBER, height=320):
+def hour_lines(t, y, title, y_title, color=config.CRASH, height=320):
     fig = go.Figure(go.Scatter(x=t["hour"], y=t[y], mode="lines+markers", line=dict(color=color, width=2),
                                marker=dict(size=7, color=color, line=dict(color=config.CARD, width=2)),
                                hovertemplate="%{x}:00 - %{y:.1f}<extra></extra>"))
@@ -115,7 +115,7 @@ def hour_lines(t, y, title, y_title, color=config.AMBER, height=320):
 
 def hour_bars(t, y, title, y_title, highlight=None, height=320):
     """Hourly bars; `highlight` is an hour drawn brighter."""
-    colors = [config.AMBER_LIGHT if h == highlight else config.AMBER for h in t["hour"]]
+    colors = ["#BAE6FD" if h == highlight else config.CRASH for h in t["hour"]]
     fig = go.Figure(go.Bar(x=t["hour"], y=t[y], marker_color=colors, marker_line_color=config.CARD,
                            marker_line_width=1, hovertemplate="%{x}:00 - %{y:,.1f}<extra></extra>"))
     fig.update_xaxes(title="Hour of day", dtick=2)
@@ -140,9 +140,10 @@ def daytype_lines(t, title):
 # Where
 # ------------------------------------------------------------------
 def hotspot_map(cells, metric, title, height=560):
+    """Dots are colored by what is ranked: blue = crashes, orange = injured, red = killed."""
     fig = px.scatter_map(cells, lat="lat", lon="lon", size=metric, color=metric, hover_name="street",
                          hover_data={"crashes": True, "injured": True, "killed": True, "lat": False, "lon": False},
-                         color_continuous_scale=config.MAP_SCALE, size_max=22, zoom=9.6,
+                         color_continuous_scale=config.MAP_SCALES[metric], size_max=22, zoom=9.6,
                          map_style="carto-darkmatter")
     fig.update_layout(coloraxis_colorbar=dict(title=None, thickness=10, len=0.6, tickfont=dict(color=config.MUTED)))
     return style(fig, height, title)
@@ -152,7 +153,7 @@ def hotspot_plain(cells, metric, title, height=560):
     """Same hot spots on plain axes: needs no internet connection."""
     fig = px.scatter(cells, x="lon", y="lat", size=metric, color=metric, hover_name="street",
                      hover_data={"crashes": True, "injured": True, "killed": True, "lat": False, "lon": False},
-                     color_continuous_scale=config.MAP_SCALE, size_max=20)
+                     color_continuous_scale=config.MAP_SCALES[metric], size_max=20)
     fig.update_traces(marker=dict(line=dict(color=config.CARD, width=1)))
     fig.update_xaxes(title=None, showticklabels=False, showgrid=False)
     fig.update_yaxes(title=None, showticklabels=False, showgrid=False, scaleanchor="x", scaleratio=1 / np.cos(np.radians(40.7)))
@@ -162,7 +163,7 @@ def hotspot_plain(cells, metric, title, height=560):
 
 def density_map(geo, title, height=560):
     fig = px.density_map(geo, lat="latitude", lon="longitude", radius=7, zoom=9.6,
-                         color_continuous_scale=config.MAP_SCALE, map_style="carto-darkmatter")
+                         color_continuous_scale=config.MAP_SCALES["crashes"], map_style="carto-darkmatter")
     fig.update_layout(coloraxis_showscale=False)
     return style(fig, height, title)
 
@@ -179,7 +180,7 @@ def cause_bubbles(t, title):
                      hover_name="cause", hover_data={"crashes": True, "injury_pct": ":.0f",
                                                      "fatal_crashes": True, "label": False},
                      log_x=True, size_max=34)
-    fig.update_traces(marker=dict(color=config.AMBER, opacity=0.8, line=dict(color=config.CARD, width=2)),
+    fig.update_traces(marker=dict(color=config.CRASH, opacity=0.75, line=dict(color=config.CARD, width=2)),
                       textposition="top center", textfont=dict(color=config.TEXT, size=11))
     fig.update_xaxes(title="Crashes with this cause (log scale)")
     fig.update_yaxes(title="% of these crashes with an injury", rangemode="tozero")
@@ -202,8 +203,9 @@ def cause_share_lines(t, causes, title):
 # ------------------------------------------------------------------
 # Who
 # ------------------------------------------------------------------
-def user_bars(t, y, title, y_title, fmt=",.0f"):
-    fig = go.Figure(go.Bar(x=t["user"], y=t[y], marker_color=[config.USER_COLORS[u] for u in t["user"]],
+def user_bars(t, y, title, y_title, color, fmt=",.0f"):
+    """One color for the measure (orange injured, red killed); the road user is named on the axis."""
+    fig = go.Figure(go.Bar(x=t["user"], y=t[y], marker_color=color,
                            marker_line_color=config.CARD, marker_line_width=2,
                            text=t[y], texttemplate="%{y:" + fmt + "}", textposition="outside",
                            textfont=dict(color=config.TEXT), cliponaxis=False,

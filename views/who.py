@@ -35,11 +35,11 @@ def show(df, start, end):
     st.markdown("## Pedestrians, cyclists and motorists")
     a, b, c = st.columns(3)
     with a:
-        st.plotly_chart(charts.user_bars(users, "injured", "People injured", "People"), width="stretch")
+        st.plotly_chart(charts.user_bars(users, "injured", "People injured", "People", config.INJURY), width="stretch")
     with b:
-        st.plotly_chart(charts.user_bars(users, "killed", "People killed", "People"), width="stretch")
+        st.plotly_chart(charts.user_bars(users, "killed", "People killed", "People", config.FATAL), width="stretch")
     with c:
-        st.plotly_chart(charts.user_bars(users, "died_pct", "% of those hurt who died", "%", fmt=".1f"), width="stretch")
+        st.plotly_chart(charts.user_bars(users, "died_pct", "% of those hurt who died", "%", config.FATAL, fmt=".1f"), width="stretch")
     ui.note("The percentage is deaths among people hurt or killed, not among everyone who travels that way.")
 
     rows = []
@@ -61,7 +61,7 @@ def show(df, start, end):
     with right:
         st.plotly_chart(charts.vbar(counts, "label", "injured_per_crash", "People injured per crash, by number of vehicles",
                                     x_title="Vehicles in the crash", y_title="Injured per crash",
-                                    text=counts["injured_per_crash"].round(2).astype(str), height=400), width="stretch")
+                                    text=counts["injured_per_crash"].round(2).astype(str), color=config.INJURY, height=400), width="stretch")
     ui.note("The first vehicle listed is not necessarily the one at fault.")
 
     min_default = max(20, int(len(df) * 0.002))
@@ -70,7 +70,7 @@ def show(df, start, end):
         t = vehicles[vehicles["crashes"] >= min_default].nlargest(10, "injury_pct")
         if len(t):
             st.plotly_chart(charts.hbar(t, "injury_pct", "vehicle", f"% of crashes with an injury, by vehicle type ({min_default}+ crashes)",
-                                        text=t["injury_pct"].round(0).astype(int).astype(str) + "%", color=config.RED, height=420), width="stretch")
+                                        text=t["injury_pct"].round(0).astype(int).astype(str) + "%", color=config.INJURY, height=420), width="stretch")
     with right:
         t = vehicles[vehicles["crashes"] >= min_default].nlargest(10, "crashes")
         st.plotly_chart(charts.hbar(t, "crashes", "vehicle", "Crashes involving each vehicle type (any of the vehicles)", text="crashes", height=420), width="stretch")
@@ -83,10 +83,10 @@ def show(df, start, end):
         left, right = st.columns(2)
         with left:
             inj = two.assign(rate=two["injury_rate"], low=two["injury_low"], high=two["injury_high"], events=two["injury_events"])
-            st.plotly_chart(charts.rate_bars(inj, "type", "% of crashes with an injury", "%", order=config.TWO_WHEELERS), width="stretch")
+            st.plotly_chart(charts.rate_bars(inj, "type", "% of crashes with an injury", "%", color=config.INJURY, order=config.TWO_WHEELERS), width="stretch")
         with right:
-            st.plotly_chart(charts.rate_bars(two, "type", "Fatal crashes per 1,000 crashes", "per 1,000", color=config.RED, order=config.TWO_WHEELERS), width="stretch")
-        ui.note("A crash with two kinds of vehicle counts in both. Fatal counts are small, so read the whiskers (hover for numbers).")
+            st.plotly_chart(charts.rate_bars(two, "type", "Fatal crashes per 1,000 crashes", "per 1,000", color=config.FATAL, order=config.TWO_WHEELERS), width="stretch")
+        ui.note("A crash with two kinds of vehicle counts in both. Fatal counts are small, so read the whiskers (hover for numbers).", warn=True)
 
     # ---- combinations ----
     st.markdown("## Which vehicles crash together?")
@@ -99,4 +99,4 @@ def show(df, start, end):
         if len(big):
             top = big.nlargest(10, "injured_per_crash")
             st.plotly_chart(charts.hbar(top, "injured_per_crash", "vehicle_combo", "Most injured per crash (common combinations only)",
-                                        text=top["injured_per_crash"].round(2), color=config.RED, height=420, fmt=".1f"), width="stretch")
+                                        text=top["injured_per_crash"].round(2), color=config.INJURY, height=420, fmt=".1f"), width="stretch")

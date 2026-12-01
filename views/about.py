@@ -10,10 +10,10 @@ def show(df, report):
 
     st.markdown("## The file")
     ui.kpis([
-        ("Rows", f"{report['rows']:,}", report["source_label"], ""),
-        ("From", report["date_min"], "first crash", ""),
-        ("To", report["date_max"], "last crash", ""),
-        ("Duplicates removed", f"{report['duplicates_dropped']:,}", "by collision_id", ""),
+        ("Rows", f"{report['rows']:,}", report["source_label"], "gray"),
+        ("From", report["date_min"], "first crash", "gray"),
+        ("To", report["date_max"], "last crash", "gray"),
+        ("Duplicates removed", f"{report['duplicates_dropped']:,}", "by collision_id", "gray"),
     ])
 
     st.markdown("## What the cleaning did")

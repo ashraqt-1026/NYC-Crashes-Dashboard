@@ -26,10 +26,10 @@ def show(df, start, end):
         st.plotly_chart(charts.hbar(boroughs, "crashes", "name", "Crashes", text="crashes", height=300), width="stretch")
     with mid:
         st.plotly_chart(charts.hbar(boroughs, "crashes_per_100k", "name", "Crashes per 100,000 residents", text=boroughs["crashes_per_100k"].round(0).astype(int),
-                                    color=config.BLUE, height=300), width="stretch")
+                                    color=config.CRASH, height=300), width="stretch")
     with right:
         st.plotly_chart(charts.hbar(boroughs, "injured_per_100_crashes", "name", "People injured per 100 crashes",
-                                    text=boroughs["injured_per_100_crashes"].round(0).astype(int), color=config.RED, height=300), width="stretch")
+                                    text=boroughs["injured_per_100_crashes"].round(0).astype(int), color=config.INJURY, height=300), width="stretch")
     ui.note("Population is the 2024 Census estimate. Residents are not the same as road users: Manhattan has many commuters and visitors.")
 
     # ---- map ----
@@ -56,7 +56,7 @@ def show(df, start, end):
 
     # ---- streets ----
     st.markdown("## Streets")
-    min_default = max(10, int(len(df) * 0.001))
+    min_default = min(300, max(10, int(len(df) * 0.001)))
     min_crashes = st.slider("Only streets with at least this many crashes (for the severity chart)", 5, 300, min_default, step=5)
     left, right = st.columns(2)
     with left:
@@ -69,7 +69,7 @@ def show(df, start, end):
         else:
             risky = big.nlargest(10, "injured_per_100_crashes")
             st.plotly_chart(charts.hbar(risky, "injured_per_100_crashes", "label", f"Most injured per 100 crashes ({min_crashes}+ crashes)",
-                                        text=risky["injured_per_100_crashes"].round(0).astype(int), color=config.RED), width="stretch")
+                                        text=risky["injured_per_100_crashes"].round(0).astype(int), color=config.INJURY), width="stretch")
     ui.note("Street names are cleaned: house numbers removed and abbreviations written in full (AVE to AVENUE).")
 
     # ---- intersections ----
@@ -85,5 +85,5 @@ def show(df, start, end):
         with right:
             hurt = inter.nlargest(10, "injured").copy()
             hurt["label"] = hurt["intersection"].str.title()
-            st.plotly_chart(charts.hbar(hurt, "injured", "label", "10 intersections with the most people injured", color=config.RED, text="injured", height=420), width="stretch")
+            st.plotly_chart(charts.hbar(hurt, "injured", "label", "10 intersections with the most people injured", color=config.INJURY, text="injured", height=420), width="stretch")
         ui.note("Only crashes recorded with both a street and a cross street are counted here, so these are minimums.")

@@ -1,75 +1,39 @@
-# NYC Crashes Dashboard
+# NYC Crashes: Understanding Road Safety Through Data
 
-An interactive data analysis dashboard exploring **New York City motor vehicle crashes in 2024**.
+An interactive dashboard about police-reported car crashes in New York City in 2024.
 
-The project transforms raw crash records into an interactive dashboard that helps users explore crash patterns, geographical distribution, contributing factors, and their impact on different road users.
+**Open the dashboard online: [nyc-crashes-dashboard.streamlit.app](https://nyc-crashes-dashboard.streamlit.app/)**
 
-## Features
+It answers four simple questions: **when** crashes happen, **where**, **why**, and **who** is involved.
 
-- **Overview:** Key statistics and general crash insights.
-- **When:** Explore crash patterns by hour, weekday, month, and season.
-- **Where:** Analyze geographical distribution, boroughs, streets, and intersections.
-- **Why:** Explore contributing factors and their relationship with crash severity.
-- **Who:** Analyze injuries and fatalities across road users and vehicle types.
-- **About the Data:** Explore the data-cleaning process, methodology, and limitations.
+## What you will find
 
-The dashboard also includes interactive filters that allow users to explore the data based on their selected date range and borough.
+| Page | What it shows |
+|---|---|
+| **Overview** | The year in numbers: crashes, injuries, deaths, and how serious a typical crash is |
+| **When** | The busiest and most dangerous hours, weekdays versus weekends, months and seasons |
+| **Where** | Which boroughs, streets and intersections have the most crashes, and a map of hot spots |
+| **Why** | The most common causes, and which ones hurt or kill most often |
+| **Who** | Pedestrians, cyclists and drivers, and the vehicles involved |
+| **About the data** | How the data was cleaned and what it cannot tell you |
 
-## Dataset
-
-The project uses the Motor Vehicle Collisions – Crashes dataset provided by NYC Open Data.
-
-Source: NYC Open Data – Motor Vehicle Collisions
-
-Data period: January 1 – December 31, 2024
-
-Records: 91,317 police-reported crashes.
+Every page starts with a short **"What the data says"** box that puts the main findings in plain words.
 
 
-## Tech Stack
+## Using the dashboard
 
-- **Python** – Core programming language.
-- **Pandas & NumPy** – Data manipulation and numerical operations.
-- **Streamlit** – Interactive dashboard development.
-- **Plotly** – Interactive data visualizations.
-- **Scikit-learn** – Machine learning and data analysis utilities.
+- Pick a page from the list on the left.
+- Narrow the results with the **Filters**: choose dates or boroughs, and every page updates.
+- Hover over any chart to see the exact numbers.
 
-## Dependencies
+## Good to know
 
-The project uses the following Python packages:
+- Only crashes reported to the police are included, so minor crashes are missing.
+- There is no traffic volume in the data, so "dangerous" means crashes that tend to be more serious, not riskier trips.
+- The data covers one year, so it shows patterns, not trends over time.
+- Deaths are rare. Where a difference rests on few cases, the dashboard says so, because it may be chance.
 
-```text
-streamlit>=1.40
-pandas>=2.0
-numpy>=1.24
-plotly>=6.0
-scikit-learn>=1.3
-```
+## Opening the dashboard
 
-## Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/ashraqt-1026/NYC-Crashes-Dashboard.git
-cd NYC-Crashes-Dashboard
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Run the application
-
-```bash
-streamlit run app.py
-```
+1. Install the requirements once: `pip install -r requirements.txt`
+2. Start the dashboard: `streamlit run app.py`
