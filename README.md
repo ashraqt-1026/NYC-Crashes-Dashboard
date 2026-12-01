@@ -1,54 +1,75 @@
-# NYC Motor Vehicle Crashes 2024: Streamlit dashboard
+# NYC Crashes Dashboard
 
-## Run it
+An interactive data analysis dashboard exploring **New York City motor vehicle crashes in 2024**.
+
+The project transforms raw crash records into an interactive dashboard that helps users explore crash patterns, geographical distribution, contributing factors, and their impact on different road users.
+
+## Features
+
+- **Overview:** Key statistics and general crash insights.
+- **When:** Explore crash patterns by hour, weekday, month, and season.
+- **Where:** Analyze geographical distribution, boroughs, streets, and intersections.
+- **Why:** Explore contributing factors and their relationship with crash severity.
+- **Who:** Analyze injuries and fatalities across road users and vehicle types.
+- **About the Data:** Explore the data-cleaning process, methodology, and limitations.
+
+The dashboard also includes interactive filters that allow users to explore the data based on their selected date range and borough.
+
+## Dataset
+
+The project uses the Motor Vehicle Collisions – Crashes dataset provided by NYC Open Data.
+
+Source: NYC Open Data – Motor Vehicle Collisions
+
+Data period: January 1 – December 31, 2024
+
+Records: 91,317 police-reported crashes.
+
+
+## Tech Stack
+
+- **Python** – Core programming language.
+- **Pandas & NumPy** – Data manipulation and numerical operations.
+- **Streamlit** – Interactive dashboard development.
+- **Plotly** – Interactive data visualizations.
+- **Scikit-learn** – Machine learning and data analysis utilities.
+
+## Dependencies
+
+The project uses the following Python packages:
+
+```text
+streamlit>=1.40
+pandas>=2.0
+numpy>=1.24
+plotly>=6.0
+scikit-learn>=1.3
 ```
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/ashraqt-1026/NYC-Crashes-Dashboard.git
+cd NYC-Crashes-Dashboard
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
+
+### 4. Run the application
+
+```bash
 streamlit run app.py
 ```
-The app opens with a 10,000-crash **sample** (21 Nov to 31 Dec) so it works straight away.
-For the full year, copy your file to `data/nyc_collisions_2024.csv` (or upload it from the sidebar, under *Data source*).
-The first run cleans the file (a few seconds for 91k rows) and saves the result in `data/cache/`.
-
-## Pages
-| Page | Question | What is on it |
-|---|---|---|
-| Overview | The whole picture | KPI cards, insights, crashes per day, injuries per crash |
-| When | Hours, days, seasons | Weekday x hour heat map, busiest vs most dangerous hour, deadliest time of day, weekday vs weekend, months and seasons |
-| Where | Boroughs, streets, hot spots | Boroughs (count, per resident, per crash), interactive map, streets, intersections |
-| Why | Causes | Common vs dangerous causes, fatal rate by cause, causes through the day |
-| Who | Road users and vehicles | Pedestrians / cyclists / motorists, vehicle types, bikes and motorcycles, vehicle combinations |
-| About the data | Trust | Cleaning steps, accuracy of recovered boroughs, limits |
-
-Sidebar filters (dates, boroughs, only reported boroughs) apply to every page. The "What the data says" box on each page is computed from the filtered data.
-
-## Code layout
-```
-app.py                 sidebar, filters, page routing
-modules/config.py      paths, orders, population, vehicle groups, colors
-modules/cleaning.py    cleaning steps (one small function per step)
-modules/loading.py     finds the file, cleans once, caches the result
-modules/metrics.py     tables: rates with 95% intervals, per-day, boroughs, streets, vehicles
-modules/charts.py      every chart
-modules/insights.py    the sentences in the insight boxes
-modules/ui.py          styling, KPI cards, insight boxes
-views/                 one file per page
-scripts/prepare_data.py  optional: clean a file from the terminal
-```
-
-## Which approach came from where
-| Problem | Choice | Why |
-|---|---|---|
-| Dates, features, flags | Analysis_V2 | Same features, plus season from Car_crashes |
-| (0,0) coordinates | Analysis_V2 | Also drops points outside the NYC box |
-| Street names | Analysis_V2 house-number removal + code.ipynb East/West expansion | code.ipynb removes spaces before stripping house numbers, which leaves names like `4921avenue`; Analysis_V2's rule avoids that |
-| Missing borough | Map k-NN first (Analysis_V2), street/intersection match only for crashes with no coordinates (code.ipynb) | Map is more accurate and covers every row with coordinates; streets cover the rest |
-| Causes | Vehicle 1 only; "Unspecified", "Does Not Apply", stray numbers are missing | Using vehicles 2 to 5 recovered no extra crashes in Analysis_V2 |
-| Vehicle types | Analysis_V2 groups, with bicycle / e-bike / e-scooter / moped / motorcycle kept separate | Part 2 of Analysis_V2 showed they behave very differently |
-| Vehicle combinations, intersections | code.ipynb, using grouped vehicle types and sorted street pairs | Grouped types give readable combinations |
-| Seasons | Car_crashes, but compared per day | Seasons have different lengths |
-| Rates | Wilson 95% intervals, n shown on hover | Deaths are rare, so many rankings are weak |
-
-## Notes
-- Nothing here is tied to Colab or Google Drive.
-- The street map and density map need an internet connection for map tiles. Use "Top cells, plain" on the Where page when offline.
-- The sample covers only 6 weeks, so month and season charts show little until the full file is loaded.
